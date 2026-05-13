@@ -1,0 +1,99 @@
+<script>
+
+let db = JSON.parse(localStorage.getItem("db")||"{}");
+
+/* INIT */
+if(!db.admin){
+  db.admin={pass:"admin",role:"admin",violations:[]};
+  db.linda={pass:"123",role:"user",violations:[]};
+  db.christoph={pass:"123",role:"user",violations:[]};
+  db.patrik={pass:"123",role:"user",violations:[]};
+  save();
+}
+
+function save(){
+  localStorage.setItem("db",JSON.stringify(db));
+}
+
+/* LOGIN */
+function login(){
+  let user=u.value;
+  let pass=p.value;
+
+  if(db[user] && db[user].pass===pass){
+    login.style.display="none";
+    app.style.display="block";
+    loadUsers();
+    render();
+  } else {
+    alert("Falsch");
+  }
+}
+
+/* USERS */
+function loadUsers(){
+  userSelect.innerHTML="";
+
+  for(let x in db){
+    if(db[x].role==="user" || x==="admin"){
+      userSelect.innerHTML+=`<option>${x}</option>`;
+    }
+  }
+}
+
+/* ESCALATION (PRO USER, NOT GLOBAL) */
+function getStatus(v){
+  if(v<=1) return `<span class="badge g">Hinweis</span>`;
+  if(v==2) return `<span class="badge y">Warnung</span>`;
+  if(v==3) return `<span class="badge o">Abmahnung</span>`;
+  return `<span class="badge r">Sperre</span>`;
+}
+
+/* ADD */
+function add(){
+  let u=userSelect.value;
+
+  if(!db[u].violations) db[u].violations=[];
+
+  db[u].violations.push({
+    section:section.value || "—",
+    action:action.value || "Hinweis",
+    plus:plus.value||0,
+    minus:minus.value||0,
+    note:note.value||"",
+    stamp:"✔ 3A-STEMPEL"
+  });
+
+  save();
+  render();
+}
+
+/* RENDER FIXED */
+function render(){
+
+  let out="";
+
+  for(let u in db){
+
+    let v=db[u].violations || [];
+
+    v.forEach(x=>{
+      out+=`
+      <tr>
+        <td>${u}</td>
+        <td>${x.section}</td>
+        <td>${x.action}</td>
+        <td>${x.plus}</td>
+        <td>${x.minus}</td>
+        <td>${x.note}</td>
+        <td>${getStatus(v.length)}</td>
+        <td>${x.stamp}</td>
+      </tr>`;
+    });
+
+  }
+
+  table.innerHTML=out;
+}
+
+</script>
